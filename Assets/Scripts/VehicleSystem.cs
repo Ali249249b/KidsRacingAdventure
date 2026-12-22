@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections.Generic;
 
 [RequireComponent(typeof(Rigidbody))]
 public class VehicleController : MonoBehaviour
@@ -66,7 +65,7 @@ public class VehicleController : MonoBehaviour
         jumpRequested = false;
 
         if (isPlayer && SoundSynth.Instance)
-            SoundSynth.Instance.SetEnginePitch(CurrentSpeedKmh / (maxSpeed * 3.6f));
+            SoundSynth.Instance.SetEnginePitch(CurrentSpeedKmh / Mathf.Max(1f, maxSpeed * 3.6f));
     }
 
     void FixedUpdate()
@@ -141,101 +140,5 @@ public class VehicleController : MonoBehaviour
     {
         if (isPlayer && c.relativeVelocity.magnitude > 5f && SoundSynth.Instance)
             SoundSynth.Instance.PlayCrash();
-    }
-}
-
-[RequireComponent(typeof(Rigidbody))]
-public class AIVehicle : MonoBehaviour
-{
-    public Transform[] waypoints;
-    public float motorTorque = 1400f;
-    public float maxSteerAngle = 30f;
-    public float waypointReach = 8f;
-    public float maxSpeed = 20f;
-    public float skill = 0.9f;
-
-    WheelCollider fl, fr, bl, br;
-    Rigidbody rb;
-    int currentWaypoint;
-
-    void Start()
-    {
-        rb = GetComponent<Rigidbody>();
-        if (rb != null)
-        {
-            rb.centerOfMass = new Vector3(0, -0.4f, 0);
-            rb.interpolation = RigidbodyInterpolation.Interpolate;
-        }
-        var wheels = GetComponentsInChildren<WheelCollider>();
-        if (wheels.Length >= 4)
-        {
-            fl = wheels[0]; fr = wheels[1]; bl = wheels[2]; br = wheels[3];
-        }
-        if (waypoints == null || waypoints.Length == 0) GenerateWaypoints();
-    }
-
-    void GenerateWaypoints()
-    {
-        var list = new List<Transform>();
-        Vector3 pos = transform.position + transform.forward * 25f;
-        for (int i = 0; i < 30; i++)
-        {
-            var g = new GameObject("AI_WP_" + i);
-            g.transform.position = pos;
-            g.transform.SetParent(null);
-            list.Add(g.transform);
-            pos += transform.forward * 22f;
-        }
-        waypoints = list.ToArray();
-    }
-
-    void FixedUpdate()
-    {
-        if (fl == null || waypoints == null || waypoints.Length == 0) return;
-
-        Transform target = waypoints[currentWaypoint];
-        if (target == null) { currentWaypoint = (currentWaypoint + 1) % waypoints.Length; return; }
-
-        Vector3 local = transform.InverseTransformPoint(target.position);
-        float angle = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
-        float steer = Mathf.Clamp(angle / 45f, -1f, 1f);
-
-        if (Vector3.Distance(transform.position, target.position) < waypointReach)
-            currentWaypoint = (currentWaypoint + 1) % waypoints.Length;
-
-        float speed = rb != null ? rb.velocity.magnitude : 0f;
-        float throttle = speed < maxSpeed * skill ? 1f : 0f;
-
-        fl.steerAngle = steer * maxSteerAngle;
-        fr.steerAngle = steer * maxSteerAngle;
-        float t = motorTorque * throttle;
-        fl.motorTorque = fr.motorTorque = bl.motorTorque = br.motorTorque = t;
-    }
-}
-
-public class CameraController : MonoBehaviour
-{
-    public Transform target;
-    public Vector3 offset = new Vector3(0f, 4.5f, -8f);
-    public float smoothSpeed = 5f;
-    public float rotationSpeed = 4f;
-    public float lookAtHeight = 1.5f;
-
-    Vector3 velocity;
-
-    void LateUpdate()
-    {
-        if (target == null) return;
-
-        Vector3 desired = target.TransformPoint(offset);
-        transform.position = Vector3.SmoothDamp(transform.position, desired, ref velocity, 1f / smoothSpeed);
-
-        Vector3 lookTarget = target.position + Vector3.up * lookAtHeight;
-        Vector3 dir = lookTarget - transform.position;
-        if (dir.sqrMagnitude > 0.01f)
-        {
-            Quaternion rot = Quaternion.LookRotation(dir, Vector3.up);
-            transform.rotation = Quaternion.Slerp(transform.rotation, rot, Time.deltaTime * rotationSpeed);
-        }
     }
 }
