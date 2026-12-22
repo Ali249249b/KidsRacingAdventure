@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
@@ -81,5 +82,19 @@ public class GameManager : MonoBehaviour
         SoundEnabled = on;
         Save();
         if (SoundSynth.Instance != null) SoundSynth.Instance.RefreshState();
+    }
+
+    public void StartRace()
+    {
+        SessionCoins = 0;
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Game");
+    }
+
+    public void ReturnToMenu()
+    {
+        Save();
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Menu");
     }
 }
