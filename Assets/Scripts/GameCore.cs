@@ -66,3 +66,12 @@ public static class VehicleCatalog
         return GetAll().FindAll(v => v.isBike);
     }
 }
+public static System.Collections.Generic.List<VehicleInfo> GetCars()
+{
+    return GetAll().FindAll(v => !v.isBike);
+}
+
+public static System.Collections.Generic.List<VehicleInfo> GetBikes()
+{
+    return GetAll().FindAll(v => v.isBike);
+}
