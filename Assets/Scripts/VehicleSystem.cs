@@ -10,7 +10,7 @@ public class VehicleController : MonoBehaviour
     public float maxBrakeTorque = 5000f;
     public float maxSteerAngle = 30f;
     public float maxSpeed = 32f;
-    public float boostMultiplier = 1.7f;
+    public float boostMultiplier = 1.75f;
     public float boostDuration = 2f;
     public float boostCooldown = 5f;
     public float jumpForce = 8000f;
@@ -27,6 +27,7 @@ public class VehicleController : MonoBehaviour
     Rigidbody rb;
     float boostTimer, boostCooldownTimer;
     bool boosting, canJump = true;
+    Transform flameL, flameR;
 
     public float CurrentSpeedKmh => rb != null ? rb.velocity.magnitude * 3.6f : 0f;
     public bool IsBoosting => boosting;
@@ -41,6 +42,16 @@ public class VehicleController : MonoBehaviour
             rb.interpolation = RigidbodyInterpolation.Interpolate;
             rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
         }
+
+        flameL = transform.Find("BoostFlameL");
+        flameR = transform.Find("BoostFlameR");
+        SetFlames(false);
+    }
+
+    void SetFlames(bool on)
+    {
+        if (flameL != null) flameL.gameObject.SetActive(on);
+        if (flameR != null) flameR.gameObject.SetActive(on);
     }
 
     void Update()
@@ -50,13 +61,18 @@ public class VehicleController : MonoBehaviour
         if (boosting)
         {
             boostTimer -= Time.deltaTime;
-            if (boostTimer <= 0f) { boosting = false; boostCooldownTimer = boostCooldown; }
+            if (boostTimer <= 0f) { boosting = false; boostCooldownTimer = boostCooldown; SetFlames(false); }
+
+            float s = 0.85f + Mathf.Sin(Time.time * 40f) * 0.25f;
+            if (flameL != null) flameL.localScale = new Vector3(0.35f, 0.35f, 1.4f * s);
+            if (flameR != null) flameR.localScale = new Vector3(0.35f, 0.35f, 1.4f * s);
         }
 
         if (boostRequested && !boosting && boostCooldownTimer <= 0f)
         {
             boosting = true;
             boostTimer = boostDuration;
+            SetFlames(true);
             if (SoundSynth.Instance) SoundSynth.Instance.PlayBoost();
         }
         boostRequested = false;
