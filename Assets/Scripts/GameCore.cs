@@ -53,6 +53,7 @@ public static class VehicleCatalog
     {
         foreach (var v in GetAll())
             if (v.id == id) return v;
+
         return GetAll()[0];
     }
 
@@ -65,13 +66,4 @@ public static class VehicleCatalog
     {
         return GetAll().FindAll(v => v.isBike);
     }
-}
-public static System.Collections.Generic.List<VehicleInfo> GetCars()
-{
-    return GetAll().FindAll(v => !v.isBike);
-}
-
-public static System.Collections.Generic.List<VehicleInfo> GetBikes()
-{
-    return GetAll().FindAll(v => v.isBike);
 }
