@@ -534,7 +534,12 @@ public class MenuBootstrapper : MonoBehaviour
             {
                 if (c == null) continue;
                 c.position += Vector3.right * Time.deltaTime * 0.35f;
-                if (c.position.x > 22f) c.position.x = -22f;
+                if (c.position.x > 22f)
+                {
+                    Vector3 pos = c.position;
+                    pos.x = -22f;
+                    c.position = pos;
+                }
             }
         }
     }
